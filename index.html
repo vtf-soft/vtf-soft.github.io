@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Обмен с Яндекс Маркетом: остатки, цены, заказы — модуль для 1С-Битрикс</title>
+<meta name="description" content="Модуль для «1С-Битрикс: Управление сайтом»: передаёт на Яндекс Маркет остатки и цены, создаёт на сайте заказы FBS, DBS и Экспресс.">
+<link rel="icon" href="icon.png">
+<style>
+:root { --ink: #1d2623; --muted: #5a6661; --line: #d9e0dd; --green: #166552; --pale: #f1f6f4; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #fff; font: 17px/1.55 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main, footer > div { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+header { background: var(--green); color: #fff; }
+header > div { max-width: 920px; margin: 0 auto; padding: 48px 20px; display: flex; gap: 28px; align-items: flex-start; }
+header img { width: 96px; height: 96px; border: 1px solid rgba(255,255,255,.35); border-radius: 14px; flex: none; }
+h1 { margin: 0 0 12px; font-size: 34px; line-height: 1.2; text-wrap: balance; }
+header p { margin: 0; max-width: 620px; font-size: 19px; }
+h2 { margin: 52px 0 14px; font-size: 25px; line-height: 1.25; }
+h3 { margin: 0 0 6px; font-size: 18px; }
+p { margin: 0 0 14px; }
+ul, ol { margin: 0 0 14px; padding-left: 22px; }
+li { margin-bottom: 7px; }
+a { color: var(--green); }
+.parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.parts p { margin: 0; color: var(--muted); font-size: 16px; }
+.note { background: var(--pale); border-radius: 10px; padding: 18px 22px; }
+.note p:last-child { margin: 0; }
+figure { margin: 0 0 30px; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; }
+dl { display: grid; grid-template-columns: 190px 1fr; gap: 8px 20px; margin: 0 0 14px; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+footer { margin-top: 56px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+footer > div { padding-top: 20px; padding-bottom: 32px; }
+@media (max-width: 680px) {
+  header > div { padding: 32px 20px; flex-direction: column; gap: 18px; }
+  header img { width: 72px; height: 72px; }
+  h1 { font-size: 27px; }
+  header p { font-size: 17px; }
+  .parts, dl { grid-template-columns: 1fr; }
+  .parts { gap: 20px; }
+  dl { gap: 2px; }
+  dd { margin-bottom: 10px; }
+}
+</style>
+</head>
+<body>
+<header><div>
+  <img src="icon.png" alt="" width="96" height="96">
+  <div>
+    <h1>Обмен с Яндекс Маркетом: остатки, цены, заказы</h1>
+    <p>Модуль для «1С-Битрикс: Управление сайтом». Передаёт на Маркет остатки и цены, а заказы с Маркета создаёт на сайте.</p>
+  </div>
+</div></header>
+<main>
+  <h2>Что делает модуль</h2>
+  <div class="parts">
+    <div><h3>Остатки</h3><p>Отправляет изменения раз в минуту при запуске из cron. Для каждого склада Маркета выбираются свои склады сайта. Можно придержать последние штуки.</p></div>
+    <div><h3>Цены</h3><p>Берёт нужный тип цены, скидки сайта и зачёркнутую цену. Если цена резко упала, не отправляет её, а показывает вам.</p></div>
+    <div><h3>Заказы</h3><p>Создаёт на сайте заказы FBS, DBS и Экспресс и резервирует товар. При отмене на Маркете отменяет заказ на сайте, если он не отгружен и не оплачен.</p></div>
+  </div>
+
+  <h2>Сначала проверка, потом отправка</h2>
+  <div class="note">
+    <p>Остатки, цены и заказы включаются отдельно. В режиме «проверка» модуль показывает, что отправил бы, но ничего не меняет ни на Маркете, ни на сайте.</p>
+    <p>Сверьте несколько товаров и включите обмен, когда всё сходится.</p>
+  </div>
+
+  <h2>Как это выглядит</h2>
+  <figure><a href="2-offers.png"><img src="2-offers.png" width="1280" height="720" alt="Список товаров с остатками и ценами на Маркете"></a><figcaption>По каждому товару видно, что принял Маркет, что отклонил и какая цена ждёт вашего решения.</figcaption></figure>
+  <figure><a href="1-stock.png"><img src="1-stock.png" width="1280" height="720" loading="lazy" alt="Настройка складов"></a><figcaption>Склады Маркета связываются со складами сайта.</figcaption></figure>
+  <figure><a href="3-orders.png"><img src="3-orders.png" width="1280" height="350" loading="lazy" alt="Список заказов с Маркета"></a><figcaption>Заказы Маркета и созданные по ним заказы сайта.</figcaption></figure>
+
+  <h2>Что нужно для работы</h2>
+  <ul>
+    <li>Редакция «Малый бизнес» или «Бизнес», сайт в кодировке UTF-8.</li>
+    <li>PHP 8.1 или новее, MySQL или MariaDB, доступ к cron.</li>
+    <li>Кабинет продавца на Яндекс Маркете, готовые карточки товаров и ключ API.</li>
+  </ul>
+
+  <h2>Чего модуль не делает</h2>
+  <ul>
+    <li>Не создаёт карточки товаров на Маркете.</li>
+    <li>Не печатает ярлыки и не передаёт на Маркет статусы сборки.</li>
+    <li>Не обрабатывает возвраты и маркировку.</li>
+    <li>Не загружает заказы со склада Маркета (FBY).</li>
+    <li>Не работает с несколькими кабинетами Маркета на одном сайте.</li>
+  </ul>
+
+  <h2>Как начать</h2>
+  <ol>
+    <li>Установите модуль и вставьте в настройках ключ API Маркета.</li>
+    <li>Отметьте каталоги и выберите, что служит SKU: ID товара, внешний код или свойство.</li>
+    <li>Свяжите склады, выберите тип цены и параметры заказов.</li>
+    <li>Включите режим «проверка» и сверьте список товаров.</li>
+    <li>Отключите прежний обмен с Маркетом и включите режим «работает».</li>
+  </ol>
+
+  <h2>Данные и безопасность</h2>
+  <p>Ключ API, товары и заказы хранятся на вашем сайте. Модуль обменивается данными только с Яндекс Маркетом, разработчику ничего не передаёт.</p>
+
+  <h2 id="support">Поддержка и разработчик</h2>
+  <dl>
+    <dt>Разработчик</dt><dd>VTF Soft</dd>
+    <dt>Почта поддержки</dt><dd><a href="mailto:newtrifanov@yandex.ru">newtrifanov@yandex.ru</a></dd>
+    <dt>Рабочее время</dt><dd>по будням с 10:00 до 18:00 по Москве</dd>
+    <dt>Первый ответ</dt><dd>в течение одного рабочего дня</dd>
+  </dl>
+  <p>В письме укажите версию модуля и версию PHP, приложите снимок раздела «Журнал». Ключ API не присылайте.</p>
+</main>
+<footer><div>Модуль разработан независимо от Яндекса и 1С-Битрикс. «Яндекс Маркет» и «1С-Битрикс» — товарные знаки их правообладателей.</div></footer>
+</body>
+</html>
